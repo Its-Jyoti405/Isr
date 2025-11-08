@@ -1,0 +1,63 @@
+# Single-Pass Clustering Algorithm for Text Documents (Improved)
+# Using TF-IDF and Cosine Similarity
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+import os
+import numpy as np
+
+# --- Step 1: Read multiple text files ---
+folder = "docs"   # Folder containing your text files
+documents = []
+filenames = []
+
+for file in os.listdir(folder):
+    if file.endswith(".txt"):
+        with open(os.path.join(folder, file), 'r', encoding='utf-8') as f:
+            documents.append(f.read())
+            filenames.append(file)
+			
+# --- Step 2: Convert documents into TF-IDF vectors ---
+vectorizer = TfidfVectorizer(stop_words='english', lowercase=True)
+tfidf_matrix = vectorizer.fit_transform(documents)
+
+# --- Step 3: Single-pass clustering (compare with all documents in cluster) ---
+threshold = 0.2  # Cosine similarity threshold
+clusters = []
+
+for i, doc_vector in enumerate(tfidf_matrix):
+    if not clusters:
+        clusters.append([i])
+    else:
+        added = False
+        for cluster in clusters:
+            # Compute similarity with all documents in the cluster
+            cluster_vectors = tfidf_matrix[cluster]
+            sims = cosine_similarity(doc_vector, cluster_vectors)
+            max_sim = np.max(sims)
+            if max_sim >= threshold:
+                cluster.append(i)
+                added = True
+                break
+        if not added:
+            clusters.append([i])
+
+# --- Step 4: Display the clusters ---
+for idx, cluster in enumerate(clusters):
+    print(f"Cluster {idx + 1}:")
+    for doc_index in cluster:
+        print(f"  {filenames[doc_index]}")
+    print()
+	
+output:
+
+Cluster 1:
+  file1.txt
+  file2.txt
+
+Cluster 2:
+  file3.txt
+  file5.txt
+
+Cluster 3:
+  file4.txt

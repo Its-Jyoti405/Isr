@@ -1,0 +1,68 @@
+# Program: Document Retrieval using Inverted Files
+# CO4 – Distributed and Multimedia IR
+
+import os
+import string
+
+# Step 1: Folder containing text files
+folder = "docs"   # Folder with your .txt files
+files = [f for f in os.listdir(folder) if f.endswith('.txt')]
+
+# Step 2: Build the Inverted Index
+inverted_index = {}
+
+for file in files:
+    with open(os.path.join(folder, file), 'r', encoding='utf-8') as f:
+        text = f.read().lower()
+        # Remove punctuation
+        for p in string.punctuation:
+            text = text.replace(p, " ")
+        words = text.split()
+
+        # Add words to inverted index
+        for word in set(words):   # set() avoids duplicates per document
+            if word not in inverted_index:
+                inverted_index[word] = [file]
+            else:
+                inverted_index[word].append(file)
+
+print("✅ Inverted Index created successfully!")
+print("-" * 70)
+
+✅ Inverted Index created successfully!
+----------------------------------------------------------------------
+
+# Step 3: Display part of the inverted index
+for term, docs in list(inverted_index.items())[:10]:  # show first 10 terms
+    print(f"{term} --> {docs}")
+
+print("-" * 70)
+----------------------------------------------------------------
+transforming --> ['file1.txt']
+data --> ['file1.txt', 'file2.txt', 'file5.txt']
+technologies --> ['file1.txt']
+automation --> ['file1.txt']
+recognize --> ['file1.txt']
+make --> ['file1.txt']
+intelligence --> ['file1.txt', 'file2.txt']
+analysis --> ['file1.txt']
+artificial --> ['file1.txt', 'file2.txt']
+these --> ['file1.txt']
+-------------------------------------------------------------------
+
+# Step 4: Query processing
+query = input("Enter a query term: ").lower().strip()
+
+if query in inverted_index:
+    print(f"Documents containing '{query}':")
+    for doc in inverted_index[query]:
+        print(f" - {doc}")
+else:
+    print(f"No documents found containing the term '{query}'.")
+-------------------------------------------------------------------------
+
+Enter a query term:  machine
+Documents containing 'machine':
+ - file1.txt
+ - file2.txt
+-----------------------------------------------------------

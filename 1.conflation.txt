@@ -1,0 +1,75 @@
+# Conflation Algorithm: Generate Document Representative of a Text File
+# Using Stemming and Lemmatization
+
+import nltk
+from nltk.corpus import stopwords
+from nltk.tokenize import word_tokenize
+from nltk.stem import PorterStemmer, WordNetLemmatizer
+import string
+
+# Download resources (run once)
+nltk.download('punkt')
+nltk.download('punkt_tab')   # <-- ADD THIS LINE
+nltk.download('stopwords')
+nltk.download('wordnet')
+
+# Step 1: Read input text file
+filename = "Conflation.txt"   # <-- use your own text file
+with open(filename, 'r', encoding='utf-8') as file:
+    text = file.read()
+
+print("Original Text:\n", text)
+print("-" * 80)
+--------------------------------------------
+Original Text:
+ Information retrieval is the process of obtaining information from large collections of text.
+It involves searching, indexing, and ranking documents based on user queries.
+--------------------------------------------------------------------------------
+
+# Step 2: Tokenization
+tokens = word_tokenize(text.lower())
+
+# Step 3: Remove punctuation and stopwords
+stop_words = set(stopwords.words('english'))
+tokens = [word for word in tokens if word.isalpha() and word not in stop_words]
+
+# Step 4: Apply Stemming
+stemmer = PorterStemmer()
+stemmed_words = [stemmer.stem(word) for word in tokens]
+
+# Step 5: Apply Lemmatization
+lemmatizer = WordNetLemmatizer()
+lemmatized_words = [lemmatizer.lemmatize(word) for word in tokens]
+
+# Step 6: Display results
+print("After Stemming:\n", ' '.join(stemmed_words))
+print("-" * 80)
+print("After Lemmatization:\n", ' '.join(lemmatized_words))
+print("-" * 80)
+-----------------------------------------------------------------------------
+After Stemming:
+ inform retriev process obtain inform larg collect text involv search index rank document base user queri
+--------------------------------------------------------------------------------
+After Lemmatization:
+ information retrieval process obtaining information large collection text involves searching indexing ranking document based user query
+--------------------------------------------------------------------------------
+
+# Step 7: Create Document Representative (word frequency)
+from collections import Counter
+freq = Counter(stemmed_words)
+print("Document Representative (Word Frequency):")
+for word, count in freq.most_common(10):
+    print(f"{word}: {count}")
+------------------------------------------------------------------------------------
+Document Representative (Word Frequency):
+inform: 2
+retriev: 1
+process: 1
+obtain: 1
+larg: 1
+collect: 1
+text: 1
+involv: 1
+search: 1
+index: 1
+

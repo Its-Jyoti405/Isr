@@ -1,0 +1,39 @@
+import os
+
+# --- Step 1: Folder containing static HTML pages ---
+folder = "pages"
+
+# --- Step 2: Read all HTML files and store their content ---
+documents = {}
+for file in os.listdir(folder):
+    if file.endswith(".html"):
+        with open(os.path.join(folder, file), "r", encoding="utf-8") as f:
+            documents[file] = f.read().lower()
+
+print("Indexed files:", list(documents.keys()))
+
+# --- Step 3: Simple search ---
+query = input("\nEnter your search query: ").lower()
+
+results = []
+for filename, content in documents.items():
+    if query in content:
+        results.append(filename)
+
+# --- Step 4: Display results ---
+if results:
+    print("\n🔍 Search Results:")
+    for r in results:
+        print("→", r)
+else:
+    print("\nNo pages found matching your query.")
+------------------------------
+output:
+Indexed files: ['about.html', 'contact.html', 'home.html']
+
+Enter your search query:  jyoti
+
+🔍 Search Results:
+→ about.html
+→ contact.html
+--------------------------------------

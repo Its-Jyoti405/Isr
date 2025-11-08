@@ -1,0 +1,36 @@
+import requests
+
+def get_weather(city):
+    city = city.replace(" ", "+")
+    url = f"https://wttr.in/{city}?format=j1"   # free API, no key required
+    resp = requests.get(url)
+    
+    if resp.status_code != 200:
+        print("Error fetching live weather data.")
+        return
+    
+    data = resp.json()
+    current = data['current_condition'][0]
+    
+    temp = current['temp_C']
+    wind_speed = current['windspeedKmph']
+    desc = current['weatherDesc'][0]['value']
+    
+    print(f"\n🌤 LIVE WEATHER REPORT 🌤")
+    print(f"City: {city.replace('+', ' ')}")
+    print(f"Temperature: {temp}°C")
+    print(f"Wind Speed: {wind_speed} m/s")
+    print(f"Description: {desc}")
+
+# --- Ask user for city name ---
+city_name = input("Enter city name: ")
+get_weather(city_name)
+------------------------------------------------------------------
+output:
+Enter city name:  mumbai
+
+🌤 LIVE WEATHER REPORT 🌤
+City: mumbai
+Temperature: 34°C
+Wind Speed: 7 m/s
+Description: Smoke
